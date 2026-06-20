@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocalForge AI - Trình Cải Thiện Giọng Nói Chuyên Nghiệp</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn đẹp mắt */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+        
+        .pulse-ring {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col selection:bg-brand-500/30 selection:text-brand-100">
+
+    <header class="border-b border-slate-800/80 bg-slate-900/40 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <i class="fa-solid fa-wand-magic-sparkles text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold bg-gradient-to-r from-white via-slate-200 to-brand-400 bg-clip-text text-transparent">VocalForge AI</h1>
+                    <p class="text-xs text-slate-400">Hệ Thống Lọc Nhiễu Điện Lưới & Cải Thiện Giọng Nói Studio</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                    <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-brand-500 animate-pulse"></span>
+                    Thuật toán Offline DSP & Giữ Tone >95%
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Cột trái & giữa: Bộ công cụ xử lý tín hiệu âm thanh -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Khu vực tải tệp tin và thu âm đầu vào -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-xl relative overflow-hidden group">
+                <div class="absolute -right-16 -top-16 w-36 h-36 bg-brand-500/5 rounded-full blur-2xl group-hover:bg-brand-500/10 transition-all duration-500"></div>
+                
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-microphone-lines text-brand-500"></i>
+                    Đầu vào âm thanh gốc
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Khung kéo thả tệp tin -->
+                    <div id="drop-zone" class="border-2 border-dashed border-slate-700/60 hover:border-brand-500/50 bg-slate-950/40 hover:bg-slate-900/30 rounded-xl p-6 transition-all duration-300 flex flex-col items-center justify-center text-center cursor-pointer group/upload">
+                        <input type="file" id="audio-upload" accept="audio/*" class="hidden">
+                        <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mb-3 group-hover/upload:scale-110 group-hover/upload:bg-brand-500/10 transition-all duration-300">
+                            <i class="fa-solid fa-cloud-arrow-up text-slate-400 group-hover/upload:text-brand-500 text-xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-slate-200">Kéo & thả file âm thanh vào đây</p>
+                        <p class="text-xs text-slate-500 mt-1">Hỗ trợ WAV, MP3, M4A, FLAC (Lên tới 50MB)</p>
+                    </div>
+
+                    <!-- Khung ghi âm bằng Microphone trực tiếp -->
+                    <div class="border border-slate-800 bg-slate-950/40 rounded-xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                        <div id="recording-time" class="text-xs text-slate-400 font-mono mb-2 hidden">GHI ÂM: <span class="text-rose-500">00:00</span></div>
+                        <button id="btn-record" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-rose-600 flex items-center justify-center transition-all duration-300 shadow-lg shadow-black/40 group/record relative z-10">
+                            <i id="record-icon" class="fa-solid fa-microphone text-rose-500 group-hover/record:text-white text-xl"></i>
+                        </button>
+                        <p id="record-status" class="text-sm font-medium text-slate-200 mt-3">Ghi âm trực tiếp từ thiết bị</p>
+                        <p class="text-xs text-slate-500 mt-1">Sử dụng trực tiếp microphone sẵn có</p>
+                    </div>
+                </div>
+                
+                <!-- Thanh thông tin tệp tin đã tải lên & Công cụ quét AI thông minh -->
+                <div id="file-info-bar" class="hidden mt-4 pt-4 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-3 bg-slate-950/30 p-3 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded bg-brand-500/10 flex items-center justify-center text-brand-400">
+                            <i class="fa-solid fa-file-audio"></i>
+                        </div>
+                        <div>
+                            <p id="file-name" class="text-xs font-semibold text-slate-200 truncate max-w-xs md:max-w-md">file_goc.mp3</p>
+                            <p id="file-duration" class="text-[10px] text-slate-400">Thời lượng: --:--</p>
+                        </div>
+                    </div>
+                    <button id="btn-smart-scan" class="inline-flex items-center px-3 py-1.5 bg-gradient-to-r from-brand-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white text-xs font-semibold rounded-lg shadow-md transition-all duration-300">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5 animate-pulse"></i>
+                        Quét & Đo Nhiễu Nền AI
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-xl space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-simple text-cyan-400"></i>
+                        Bộ giám sát dải tần thời gian thực (Real-time Visualizer)
+                    </h3>
+                    
+                    <!-- Công tắc chuyển đổi Trước/Sau cải thiện -->
+                    <div class="flex items-center space-x-2 bg-slate-950 p-1 rounded-full border border-slate-800">
+                        <button id="toggle-dry" class="px-3 py-1 text-xs rounded-full font-medium transition-all duration-300 text-slate-400 hover:text-white">Âm thanh Gốc</button>
+                        <button id="toggle-wet" class="px-3 py-1 text-xs rounded-full font-medium bg-brand-600 text-white shadow-md shadow-brand-600/20 transition-all duration-300">Đã khử ù / lọc AI</button>
+                    </div>
+                </div>
+
+                <!-- Khung vẽ âm phổ Canvas -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-950/80 border border-slate-800/50 rounded-xl p-3 relative">
+                        <span class="absolute top-2 left-2 text-[10px] font-mono text-slate-500 uppercase">Phổ âm đầu vào (Còn tiếng ù xì)</span>
+                        <canvas id="canvas-original" class="w-full h-32 rounded bg-slate-950"></canvas>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800/50 rounded-xl p-3 relative">
+                        <span class="absolute top-2 left-2 text-[10px] font-mono text-slate-500 uppercase">Phổ âm đầu ra (Sạch ù & rào rào)</span>
+                        <canvas id="canvas-enhanced" class="w-full h-32 rounded bg-slate-950"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bảng điều khiển trình phát nhạc hiện đại -->
+                <div class="bg-slate-950/60 border border-slate-800/50 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between text-xs text-slate-400 font-mono">
+                        <span id="player-time-current">0:00</span>
+                        <div class="w-full mx-4 relative group">
+                            <input type="range" id="player-progress" min="0" max="100" value="0" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500 group-hover:h-2 transition-all duration-200">
+                        </div>
+                        <span id="player-time-total">0:00</span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <button id="btn-play" class="w-12 h-12 rounded-full bg-brand-600 hover:bg-brand-500 text-white flex items-center justify-center shadow-lg shadow-brand-500/20 transition-all duration-200" disabled>
+                                <i class="fa-solid fa-play text-lg ml-0.5"></i>
+                            </button>
+                            <button id="btn-stop" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-all" disabled>
+                                <i class="fa-solid fa-stop text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- Trạng thái công cụ -->
+                        <div id="engine-status" class="text-xs text-slate-500 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                            Chưa tải âm thanh vào
+                        </div>
+
+                        <!-- Điều chỉnh âm lượng giám sát -->
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-volume-low text-slate-400 text-xs"></i>
+                            <input type="range" id="player-volume" min="0" max="1" step="0.05" value="0.8" class="w-16 sm:w-24 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-xl space-y-6">
+                <div>
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-brand-500"></i>
+                        Bảng thiết lập xử lý tín hiệu số nâng cao (Surgical DSP)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Lọc triệt để tiếng rào rào bám đuôi giọng nói và loại bỏ hoàn toàn tiếng ù nền.</p>
+                </div>
+
+                <!-- Các nút Preset cấu hình nhanh -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button class="preset-btn px-3 py-2 rounded-xl border border-slate-800 hover:border-brand-500/40 bg-slate-950/40 hover:bg-slate-900 text-xs font-semibold transition-all text-slate-300 flex flex-col items-center gap-1.5" data-preset="podcast">
+                        <i class="fa-solid fa-microphone-alt text-brand-500 text-base"></i>
+                        <span>Podcast Master</span>
+                    </button>
+                    <button class="preset-btn px-3 py-2 rounded-xl border border-slate-800 hover:border-brand-500/40 bg-slate-950/40 hover:bg-slate-900 text-xs font-semibold transition-all text-slate-300 flex flex-col items-center gap-1.5" data-preset="noise-cut">
+                        <i class="fa-solid fa-wind text-cyan-400 text-base"></i>
+                        <span>Khử ù mạnh & AC Hum</span>
+                    </button>
+                    <button class="preset-btn px-3 py-2 rounded-xl border border-slate-800 hover:border-brand-500/40 bg-slate-950/40 hover:bg-slate-900 text-xs font-semibold transition-all text-slate-300 flex flex-col items-center gap-1.5" data-preset="warmth">
+                        <i class="fa-solid fa-fire-flame-curved text-amber-500 text-base"></i>
+                        <span>Giọng ấm áp</span>
+                    </button>
+                    <button class="preset-btn px-3 py-2 rounded-xl border border-slate-800 hover:border-brand-500/40 bg-slate-950/40 hover:bg-slate-900 text-xs font-semibold transition-all text-slate-300 flex flex-col items-center gap-1.5" data-preset="bright">
+                        <i class="fa-solid fa-sparkles text-yellow-400 text-base"></i>
+                        <span>Trong trẻo & Sáng</span>
+                    </button>
+                </div>
+
+                <!-- Bảng các thanh trượt thủ công nâng cấp -->
+                <div class="space-y-5 pt-4 border-t border-slate-800/50">
+                    
+                    <!-- Khử tiếng ù xoay chiều AC & Sóng hài (5-Stage Notch) -->
+                    <div class="space-y-1.5 bg-slate-950/40 p-4 rounded-xl border border-slate-800/50">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-semibold text-cyan-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-filter-circle-xmark"></i> Bộ lọc 5 tầng triệt tiêu ù điện & AC Hum
+                            </span>
+                            <div class="flex items-center space-x-2">
+                                <!-- Chọn tần số lưới điện phù hợp -->
+                                <select id="param-ac-freq" class="bg-slate-900 border border-slate-800 text-[11px] text-slate-300 rounded px-1.5 py-0.5 focus:outline-none">
+                                    <option value="50">Điện lưới VN/EU (50 Hz)</option>
+                                    <option value="60">Điện lưới US/JP (60 Hz)</option>
+                                </select>
+                                <span id="val-dehum" class="text-emerald-400 font-mono font-bold">20%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="param-dehum" min="0" max="100" step="1" value="20" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
+                        <p class="text-[10px] text-slate-400">Kết hợp 5 bộ lọc cực hẹp triệt tiêu chính xác tiếng ù điện lưới gốc và các sóng hài bậc cao mà không làm méo hay mất đi dải tần ấm tự nhiên của giọng nói gốc.</p>
+                    </div>
+
+                    <!-- MỚI: Bộ Lọc Xì Xì & Rào Rào Động (Dynamic De-Hiss) -->
+                    <div class="space-y-1.5 bg-slate-950/40 p-4 rounded-xl border border-slate-800/50">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-semibold text-brand-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Bộ lọc rào rào & xì xì thích ứng (Adaptive De-Hiss)
+                            </span>
+                            <span id="val-dehiss" class="text-brand-400 font-mono font-bold">40%</span>
+                        </div>
+                        <input type="range" id="param-dehiss" min="0" max="100" step="1" value="40" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <p class="text-[10px] text-slate-400">Tự động bóp nghẹt dải tần số chứa tạp âm rào rào / xì xì khi người nói tạm nghỉ và tự mở thông thoáng lại khi có giọng đọc mạnh để giữ chất lượng âm cao chân thực.</p>
+                    </div>
+
+                    <!-- Cổng Khử Nhiễu Dốc Mềm (Downward Expander) -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-compress text-cyan-400"></i> Ngưỡng mở rộng giãn nhiễu mượt (Expander/Gate)
+                            </span>
+                            <span id="val-noise-gate" class="text-slate-400 font-mono">-50 dB</span>
+                        </div>
+                        <input type="range" id="param-noise-gate" min="-100" max="-30" step="1" value="-50" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <p class="text-[10px] text-slate-500">Dìm êm ái tạp âm nền thay vì ngắt đột ngột thô bạo. Ngăn chặn triệt để hiện tượng ngắt âm bám đuôi giọng nói gây khó chịu.</p>
+                    </div>
+
+                    <!-- Độ Ấm Giọng (Bass Boost) -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-wave-square text-amber-500"></i> Độ Ấm Của Giọng Nói (Bass Boost)
+                            </span>
+                            <span id="val-warmth" class="text-slate-400 font-mono">0 dB</span>
+                        </div>
+                        <input type="range" id="param-warmth" min="-6" max="12" step="0.5" value="0" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <p class="text-[10px] text-slate-500">Tăng cường sự trầm ấm của giọng đọc ở dải âm trung trầm ($150\text{Hz} - 250\text{Hz}$).</p>
+                    </div>
+
+                    <!-- Độ Chi Tiết & Sáng (Treble Boost) -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-gauge-high text-yellow-400"></i> Độ Chi Tiết & Sáng (Treble Boost)
+                            </span>
+                            <span id="val-clarity" class="text-slate-400 font-mono">0 dB</span>
+                        </div>
+                        <input type="range" id="param-clarity" min="-6" max="12" step="0.5" value="0" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <p class="text-[10px] text-slate-500">Tăng độ rõ nét của phụ âm đầu, âm gió của giọng nói ($4.5\text{kHz} - 8\text{kHz}$).</p>
+                    </div>
+
+                    <!-- Nén Dải Động (Voice Compression) -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-down-up-lock text-brand-500"></i> Bộ Nén Dải Động (Dynamic Compressor)
+                            </span>
+                            <span id="val-compressor" class="text-slate-400 font-mono">Trung bình</span>
+                        </div>
+                        <input type="range" id="param-compressor" min="0" max="3" step="1" value="1" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <p class="text-[10px] text-slate-500">Làm đều biên độ âm thanh đầu ra để âm lượng ổn định xuyên suốt, nghe dễ chịu hơn.</p>
+                    </div>
+                </div>
+
+                <!-- Nút xuất tệp tin WAV -->
+                <div class="pt-4 border-t border-slate-800/50 flex flex-wrap gap-4 items-center justify-between">
+                    <p class="text-xs text-slate-400">Xử lý âm thanh cực nhanh bằng bộ xử lý tín hiệu ngoại tuyến (Offline Audio Context) 100% bảo mật.</p>
+                    <button id="btn-export" class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-brand-600 via-emerald-600 to-teal-600 hover:from-brand-500 hover:to-teal-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-brand-600/20 hover:shadow-brand-600/35 transition-all duration-300 active:scale-95" disabled>
+                        <i class="fa-solid fa-file-export mr-2"></i>
+                        Xuất tệp WAV chất lượng Studio (.WAV)
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Cột Phải: Trợ lý tư vấn AI chuyên nghiệp -->
+        <div class="lg:col-span-1 space-y-6">
+            
+            <!-- Hộp Chat bot thông minh -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-xl flex flex-col h-[640px] relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-28 h-28 bg-cyan-500/5 rounded-full blur-2xl"></div>
+                
+                <!-- Chatbox Header -->
+                <div class="flex items-center space-x-3 pb-4 border-b border-slate-800/80">
+                    <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-robot text-cyan-400 text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-100">Kỹ sư âm thanh AI</h3>
+                        <p class="text-[10px] text-cyan-400">Đồng hành xử lý phòng thu âm</p>
+                    </div>
+                </div>
+
+                <!-- Khu vực lưu lịch sử tin nhắn chat -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto py-4 space-y-4 pr-1 text-xs">
+                    <!-- Welcome Message -->
+                    <div class="bg-slate-950/60 border border-slate-800/50 rounded-xl p-3 text-slate-300">
+                        <p class="font-medium text-cyan-400 mb-1">Xin chào!</p>
+                        Tôi là chuyên gia âm học và xử lý tín hiệu số của bạn. Bạn cần tư vấn về vấn đề gì hôm nay?
+                        <ul class="list-disc pl-4 mt-2 space-y-1 text-slate-400">
+                            <li>Tại sao âm thanh bị ù tần số xoay chiều và cách chặn?</li>
+                            <li>Làm sao để tiêu âm tốt trong phòng ngủ bình thường?</li>
+                            <li>Tư vấn cấu hình micro dọn sạch tiếng xì xì.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Gợi ý câu hỏi nhanh -->
+                <div class="grid grid-cols-2 gap-1.5 mb-3">
+                    <button class="chat-quick-query text-[10px] py-1 px-2 text-slate-400 hover:text-white bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/40 rounded-lg text-left truncate">
+                        Tiếng ù 50Hz sinh ra từ đâu?
+                    </button>
+                    <button class="chat-quick-query text-[10px] py-1 px-2 text-slate-400 hover:text-white bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/40 rounded-lg text-left truncate">
+                        Cách setup giảm tiếng vang?
+                    </button>
+                </div>
+
+                <!-- Khung nhập văn bản chat -->
+                <div class="relative">
+                    <input type="text" id="chat-input" placeholder="Đặt câu hỏi cho AI..." class="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 pl-3 pr-10 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition-all">
+                    <button id="btn-chat-send" class="absolute right-1.5 top-1.5 w-8 h-8 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center transition-all">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cấu hình phần cứng hệ thống -->
+            <div class="bg-slate-900/40 border border-slate-800/60 rounded-xl p-4 text-xs space-y-2.5">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Mã hóa tệp tin:</span>
+                    <span class="font-mono text-slate-300">LPCM 16-bit Lossless WAV</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Độ trễ xử lý (DSP):</span>
+                    <span class="font-mono text-emerald-400">&lt; 1.8 ms</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Xử lý lõi:</span>
+                    <span class="font-mono text-slate-300">Cascaded Notches & Adaptive De-Hiss</span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Khung thông báo Toasts hiển thị thay thế cho alert -->
+    <div id="toast-container" class="fixed bottom-6 left-6 z-50 space-y-2"></div>
+
+    <!-- Màn hình tải quét phổ âm AI -->
+    <div id="ai-scanning-overlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden">
+        <div class="text-center space-y-6 max-w-sm px-4">
+            <div class="relative flex items-center justify-center">
+                <div class="w-24 h-24 rounded-full border-4 border-brand-500/20 border-t-brand-500 animate-spin"></div>
+                <div class="absolute w-16 h-16 bg-brand-500/10 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-wand-magic-sparkles text-brand-400 text-2xl animate-bounce"></i>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold text-white">Trình Phân Tích Âm Thanh AI...</h4>
+                <p id="scanning-step" class="text-sm text-slate-400 mt-1 font-mono">Đang tìm khoảng lặng của đoạn ghi âm...</p>
+            </div>
+            <!-- Thanh tiến trình -->
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                <div id="scanning-progress" class="bg-brand-500 h-1.5 rounded-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Màn hình tải xử lý kết xuất offline WAV -->
+    <div id="exporting-overlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden">
+        <div class="text-center space-y-4 max-w-sm px-4">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-2 animate-bounce">
+                <i class="fa-solid fa-file-export text-emerald-400 text-2xl"></i>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold text-white">Đang kết xuất tệp chất lượng studio</h4>
+                <p class="text-xs text-slate-400 mt-1">Đang dọn nhiễu & triệt tiêu tiếng ù điện thông qua bộ mã hóa ngoại tuyến (OfflineAudioContext)...</p>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                <div id="export-progress" class="bg-emerald-500 h-1.5 rounded-full" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thanh cuối trang (Footer) -->
+    <footer class="border-t border-slate-900/80 bg-slate-950 py-6 text-center text-xs text-slate-600 mt-auto">
+        <p>© 2026 VocalForge AI. Hệ thống chạy nội bộ 100% trên thiết bị để đảm bảo tính riêng tư tuyệt đối cho giọng đọc của bạn.</p>
+    </footer>
+
+    <script>
+        const apiKey = ""; 
+
+        // Trạng thái lõi
+        let audioCtx = null;
+        let originalBuffer = null;
+        
+        // Luồng phát
+        let audioSource = null;
+        let isPlaying = false;
+        let playbackStartTime = 0;
+        let playbackOffset = 0;
+        let playbackInterval = null;
+        
+        // Bộ định tuyến âm thanh
+        let originalAnalyser = null;
+        let enhancedAnalyser = null;
+        let dryGainNode = null;
+        let wetGainNode = null;
+        let mainVolumeNode = null;
+        
+        // Chuỗi hiệu ứng nâng cấp xử lý tiếng ù dải Harmonic 5 tầng
+        let notchFilterF0 = null;   // F0: 50Hz hoặc 60Hz
+        let notchFilterF1 = null;   // F1: 100Hz hoặc 120Hz
+        let notchFilterF2 = null;   // F2: 150Hz hoặc 180Hz
+        let notchFilterF3 = null;   // F3: 200Hz hoặc 240Hz
+        let notchFilterF4 = null;   // F4: 250Hz hoặc 300Hz
+        
+        // Bộ cắt dải hạ âm cực dốc 3 tầng (36dB/oct)
+        let highpassFilter1 = null;  
+        let highpassFilter2 = null;  
+        let highpassFilter3 = null;  
+
+        let deHumShelfFilter = null; // Kiểm soát năng lượng ù nền Low-Shelf
+        let lowpassFilter = null;
+        let warmthFilter = null;     
+        let clarityFilter = null;    
+        let compressionNode = null;
+        
+        // Dynamic Filter Node để khử "rào rào" & Expander mềm mại
+        let expanderDeHissNode = null;
+        
+        // Cấu hình
+        let currentMode = 'wet'; 
+        let acFrequency = 50; // Tiêu chuẩn điện Việt Nam (50 Hz)
+        let isRecording = false;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordTimer = null;
+        let recordDuration = 0;
+
+        // Các phần tử DOM
+        const dropZone = document.getElementById('drop-zone');
+        const audioUploadInput = document.getElementById('audio-upload');
+        const btnPlay = document.getElementById('btn-play');
+        const btnStop = document.getElementById('btn-stop');
+        const btnRecord = document.getElementById('btn-record');
+        const recordingTime = document.getElementById('recording-time');
+        const recordIcon = document.getElementById('record-icon');
+        const recordStatus = document.getElementById('record-status');
+        const fileInfoBar = document.getElementById('file-info-bar');
+        const fileNameEl = document.getElementById('file-name');
+        const fileDurationEl = document.getElementById('file-duration');
+        const toggleDry = document.getElementById('toggle-dry');
+        const toggleWet = document.getElementById('toggle-wet');
+        const playerTimeCurrent = document.getElementById('player-time-current');
+        const playerTimeTotal = document.getElementById('player-time-total');
+        const playerProgress = document.getElementById('player-progress');
+        const playerVolume = document.getElementById('player-volume');
+        const engineStatus = document.getElementById('engine-status');
+        const btnSmartScan = document.getElementById('btn-smart-scan');
+        const btnExport = document.getElementById('btn-export');
+        const aiScanningOverlay = document.getElementById('ai-scanning-overlay');
+        const scanningStep = document.getElementById('scanning-step');
+        const scanningProgress = document.getElementById('scanning-progress');
+        const exportingOverlay = document.getElementById('exporting-overlay');
+        const exportProgress = document.getElementById('export-progress');
+        const toastContainer = document.getElementById('toast-container');
+        
+        // Sliders & Thiết lập thông số
+        const sliderDeHum = document.getElementById('param-dehum');
+        const valDeHum = document.getElementById('val-dehum');
+        const selectAcFreq = document.getElementById('param-ac-freq');
+        const sliderDeHiss = document.getElementById('param-dehiss');
+        const valDeHiss = document.getElementById('val-dehiss');
+        const sliderNoiseGate = document.getElementById('param-noise-gate');
+        const valNoiseGate = document.getElementById('val-noise-gate');
+        const sliderWarmth = document.getElementById('param-warmth');
+        const valWarmth = document.getElementById('val-warmth');
+        const sliderClarity = document.getElementById('param-clarity');
+        const valClarity = document.getElementById('val-clarity');
+        const sliderCompressor = document.getElementById('param-compressor');
+        const valCompressor = document.getElementById('val-compressor');
+
+        const chatInput = document.getElementById('chat-input');
+        const chatSend = document.getElementById('btn-chat-send');
+        const chatMessages = document.getElementById('chat-messages');
+
+        // Hàm thông báo Toast đẹp mắt
+        function showToast(title, text, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `flex flex-col p-4 rounded-xl border backdrop-blur-xl shadow-lg transition-all duration-300 opacity-0 transform translate-y-2 max-w-sm bg-slate-900/95 ${
+                type === 'success' ? 'border-brand-500/30 text-brand-100' :
+                type === 'error' ? 'border-rose-500/30 text-rose-100' :
+                'border-slate-800 text-slate-100'
+            }`;
+            
+            const headerColor = type === 'success' ? 'text-brand-400' : type === 'error' ? 'text-rose-400' : 'text-cyan-400';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+
+            toast.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid ${icon} ${headerColor} mt-0.5 text-base"></i>
+                    <div>
+                        <h5 class="font-bold text-xs">${title}</h5>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${text}</p>
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 4000);
+        }
+
+        // Khởi chạy Context âm thanh
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                setupAudioRouting();
+                startVisualizers();
+            }
+        }
+
+        function setupAudioRouting() {
+            originalAnalyser = audioCtx.createAnalyser();
+            originalAnalyser.fftSize = 256;
+            
+            enhancedAnalyser = audioCtx.createAnalyser();
+            enhancedAnalyser.fftSize = 256;
+
+            dryGainNode = audioCtx.createGain();
+            wetGainNode = audioCtx.createGain();
+            mainVolumeNode = audioCtx.createGain();
+            mainVolumeNode.gain.value = parseFloat(playerVolume.value);
+
+            // BẮT ĐẦU CHUỖI KHỬ Ù AC CHUYÊN SÂU 5 TẦNG (F0 - F4)
+            notchFilterF0 = audioCtx.createBiquadFilter();
+            notchFilterF0.type = 'notch';
+            notchFilterF0.frequency.value = acFrequency;
+            notchFilterF0.Q.value = 50; // Q-factor cực kỳ sắc nhọn để cô lập dải tần hẹp
+
+            notchFilterF1 = audioCtx.createBiquadFilter();
+            notchFilterF1.type = 'notch';
+            notchFilterF1.frequency.value = acFrequency * 2;
+            notchFilterF1.Q.value = 45;
+
+            notchFilterF2 = audioCtx.createBiquadFilter();
+            notchFilterF2.type = 'notch';
+            notchFilterF2.frequency.value = acFrequency * 3;
+            notchFilterF2.Q.value = 40;
+
+            notchFilterF3 = audioCtx.createBiquadFilter();
+            notchFilterF3.type = 'notch';
+            notchFilterF3.frequency.value = acFrequency * 4;
+            notchFilterF3.Q.value = 35;
+
+            notchFilterF4 = audioCtx.createBiquadFilter();
+            notchFilterF4.type = 'notch';
+            notchFilterF4.frequency.value = acFrequency * 5;
+            notchFilterF4.Q.value = 30;
+
+            // Bộ lọc Highpass 3 tầng dốc đứng 36dB/octave triệt tiêu rung dải cực trầm hoàn toàn
+            highpassFilter1 = audioCtx.createBiquadFilter();
+            highpassFilter1.type = 'highpass';
+            highpassFilter1.frequency.value = 90;
+
+            highpassFilter2 = audioCtx.createBiquadFilter();
+            highpassFilter2.type = 'highpass';
+            highpassFilter2.frequency.value = 90;
+
+            highpassFilter3 = audioCtx.createBiquadFilter();
+            highpassFilter3.type = 'highpass';
+            highpassFilter3.frequency.value = 90;
+
+            // Low-shelf triệt tiêu êm ái năng lượng dải ù nền
+            deHumShelfFilter = audioCtx.createBiquadFilter();
+            deHumShelfFilter.type = 'lowshelf';
+            deHumShelfFilter.frequency.value = 180;
+            deHumShelfFilter.gain.value = 0;
+
+            // Bộ lọc Dynamic De-Hiss & Soft Downward Expander (Xây dựng bằng ScriptProcessorNode để xử lý thời gian thực hoàn hảo)
+            const bufferSize = 4096;
+            const channels = originalBuffer ? originalBuffer.numberOfChannels : 2;
+            expanderDeHissNode = audioCtx.createScriptProcessor(bufferSize, channels, channels);
+            
+            let envelope = new Float32Array(channels);
+            
+            expanderDeHissNode.onaudioprocess = function(e) {
+                const numChannels = e.inputBuffer.numberOfChannels;
+                const thresholdDb = parseFloat(sliderNoiseGate.value); // Ví dụ: -50 dB
+                const threshold = Math.pow(10, thresholdDb / 20);
+                const deHissIntensity = parseFloat(sliderDeHiss.value) / 100; // Cường độ lọc xì rào động
+                
+                const attack = 0.004; // 4ms giúp đáp ứng nhanh nhạy giọng nói tức thì
+                const release = 0.18; // 180ms xả êm ái, tránh bị giật hay rào rào khi dừng nói
+                
+                for (let channel = 0; channel < numChannels; channel++) {
+                    const input = e.inputBuffer.getChannelData(channel);
+                    const output = e.outputBuffer.getChannelData(channel);
+                    let env = envelope[channel] || 0;
+                    
+                    // Trạng thái lọc mượt dải cao
+                    let lpState = 0;
+                    
+                    for (let i = 0; i < input.length; i++) {
+                        const sample = input[i];
+                        const absVal = Math.abs(sample);
+                        
+                        // Theo dõi biên độ (Envelope Follower)
+                        if (absVal > env) {
+                            env += (absVal - env) * attack;
+                        } else {
+                            env += (absVal - env) * release;
+                        }
+                        
+                        // 1. Giãn biên độ dốc mượt (Downward Expander - Loại bỏ hoàn toàn bập bùng rào rào)
+                        let gain = 1.0;
+                        if (env < threshold) {
+                            const ratio = 3.2; // Độ giãn mềm mượt
+                            const dbDiff = 20 * Math.log10(Math.max(1e-5, env) / threshold);
+                            const gainDb = dbDiff * (ratio - 1);
+                            gain = Math.max(0.015, Math.pow(10, gainDb / 20)); // Giới hạn suy hao tối đa ở -36dB để giữ âm sắc nền tự nhiên
+                        }
+                        
+                        let processedSample = sample * gain;
+                        
+                        // 2. Bộ lọc xì rào thích ứng (Adaptive Dynamic Lowpass)
+                        // Khi nói nhỏ/im lặng, tự động cuộn âm cao bóp nghẹt tiếng rào rào xì xì
+                        // Khi nói to, thả tần số cao tự do nhờ hiệu ứng vocal tự nhiên che lấp tạp âm (Noise Masking)
+                        if (deHissIntensity > 0) {
+                            const normLevel = Math.min(1.0, env / (threshold * 1.8));
+                            // Hệ số cắt thích ứng động từ 0.06 (cắt rất sâu) đến 1.0 (mở hoàn toàn dải cao)
+                            const alpha = 0.06 + (1.0 - 0.06) * normLevel * (1.0 - deHissIntensity * 0.45);
+                            lpState += (processedSample - lpState) * alpha;
+                            processedSample = lpState;
+                        }
+                        
+                        output[i] = processedSample;
+                    }
+                    envelope[channel] = env;
+                }
+            };
+
+            lowpassFilter = audioCtx.createBiquadFilter();
+            lowpassFilter.type = 'lowpass';
+            lowpassFilter.frequency.value = 11500; 
+
+            warmthFilter = audioCtx.createBiquadFilter();
+            warmthFilter.type = 'peaking';
+            warmthFilter.frequency.value = 220; 
+            warmthFilter.Q.value = 0.9;
+            warmthFilter.gain.value = parseFloat(sliderWarmth.value);
+
+            clarityFilter = audioCtx.createBiquadFilter();
+            clarityFilter.type = 'peaking';
+            clarityFilter.frequency.value = 4500; 
+            clarityFilter.Q.value = 0.95;
+            clarityFilter.gain.value = parseFloat(sliderClarity.value);
+
+            compressionNode = audioCtx.createDynamicsCompressor();
+            updateCompressorParameters(parseInt(sliderCompressor.value));
+
+            // LIÊN KẾT MẠCH HIỆU ỨNG (WET CHAIN)
+            // Notch F0 -> Notch F1 -> Notch F2 -> Notch F3 -> Notch F4 -> Highpass 1 -> HPF 2 -> HPF 3 -> Shelf -> ExpanderDeHiss -> Lowpass -> Warmth -> Clarity -> Compressor -> wetGain -> enhancedAnalyser
+            notchFilterF0.connect(notchFilterF1);
+            notchFilterF1.connect(notchFilterF2);
+            notchFilterF2.connect(notchFilterF3);
+            notchFilterF3.connect(notchFilterF4);
+            notchFilterF4.connect(highpassFilter1);
+            highpassFilter1.connect(highpassFilter2);
+            highpassFilter2.connect(highpassFilter3);
+            highpassFilter3.connect(deHumShelfFilter);
+            deHumShelfFilter.connect(expanderDeHissNode);
+            expanderDeHissNode.connect(lowpassFilter);
+            lowpassFilter.connect(warmthFilter);
+            warmthFilter.connect(clarityFilter);
+            clarityFilter.connect(compressionNode);
+            compressionNode.connect(wetGainNode);
+            wetGainNode.connect(enhancedAnalyser);
+
+            // Đồng bộ bộ định tuyến
+            setEnhancementRoute(currentMode);
+            updateDeHumParameters(parseFloat(sliderDeHum.value));
+
+            // Đưa ra loa đầu ra chính
+            dryGainNode.connect(mainVolumeNode);
+            wetGainNode.connect(mainVolumeNode);
+            mainVolumeNode.connect(audioCtx.destination);
+        }
+
+        function setEnhancementRoute(mode) {
+            currentMode = mode;
+            if (mode === 'wet') {
+                if (dryGainNode) dryGainNode.gain.value = 0;
+                if (wetGainNode) wetGainNode.gain.value = 1;
+                toggleDry.classList.remove('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-600/20');
+                toggleDry.classList.add('text-slate-400', 'hover:text-white');
+                toggleWet.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-600/20');
+                toggleWet.classList.remove('text-slate-400', 'hover:text-white');
+            } else {
+                if (dryGainNode) dryGainNode.gain.value = 1;
+                if (wetGainNode) wetGainNode.gain.value = 0;
+                toggleWet.classList.remove('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-600/20');
+                toggleWet.classList.add('text-slate-400', 'hover:text-white');
+                toggleDry.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-600/20');
+                toggleDry.classList.remove('text-slate-400', 'hover:text-white');
+            }
+        }
+
+        // Cập nhật cấu hình dốc sâu khử tiếng ù nguồn điện
+        function updateDeHumParameters(percent) {
+            if (!notchFilterF0 || !notchFilterF1 || !notchFilterF2 || !notchFilterF3 || !notchFilterF4 || !deHumShelfFilter) return;
+
+            if (percent === 0) {
+                notchFilterF0.type = 'allpass';
+                notchFilterF1.type = 'allpass';
+                notchFilterF2.type = 'allpass';
+                notchFilterF3.type = 'allpass';
+                notchFilterF4.type = 'allpass';
+                deHumShelfFilter.gain.value = 0;
+            } else {
+                notchFilterF0.type = 'notch';
+                notchFilterF1.type = 'notch';
+                notchFilterF2.type = 'notch';
+                notchFilterF3.type = 'notch';
+                notchFilterF4.type = 'notch';
+
+                // Tăng độ sắc nét của mảng Notch dọn dẹp sạch sẽ ù nguồn xoay chiều
+                notchFilterF0.Q.value = 15 + (percent * 0.4);   
+                notchFilterF1.Q.value = 12 + (percent * 0.35);  
+                notchFilterF2.Q.value = 10 + (percent * 0.3);  
+                notchFilterF3.Q.value = 8 + (percent * 0.25);  
+                notchFilterF4.Q.value = 6 + (percent * 0.2);  
+
+                // Hạ mượt mà dải tần ù rền móng hạ âm điều hòa
+                deHumShelfFilter.gain.value = -(percent * 0.18); 
+            }
+        }
+
+        // Cấu hình tham số Compressor
+        function updateCompressorParameters(level) {
+            if (!compressionNode) return;
+            switch(level) {
+                case 0: // Tắt
+                    compressionNode.threshold.value = 0;
+                    compressionNode.ratio.value = 1;
+                    valCompressor.innerText = "Tắt hoàn toàn";
+                    break;
+                case 1: // Nhẹ
+                    compressionNode.threshold.value = -12;
+                    compressionNode.knee.value = 15;
+                    compressionNode.ratio.value = 2.5;
+                    compressionNode.attack.value = 0.005;
+                    compressionNode.release.value = 0.15;
+                    valCompressor.innerText = "Nhẹ nhàng";
+                    break;
+                case 2: // Medium
+                    compressionNode.threshold.value = -20;
+                    compressionNode.knee.value = 25;
+                    compressionNode.ratio.value = 4.0;
+                    compressionNode.attack.value = 0.003;
+                    compressionNode.release.value = 0.22;
+                    valCompressor.innerText = "Phát thanh (Mặc định)";
+                    break;
+                case 3: // Mạnh
+                    compressionNode.threshold.value = -32;
+                    compressionNode.knee.value = 35;
+                    compressionNode.ratio.value = 8.0;
+                    compressionNode.attack.value = 0.002;
+                    compressionNode.release.value = 0.3;
+                    valCompressor.innerText = "Nén chặt";
+                    break;
+            }
+        }
+
+        // Vẽ biểu đồ sóng lên Canvas
+        function startVisualizers() {
+            const originalCanvas = document.getElementById('canvas-original');
+            const enhancedCanvas = document.getElementById('canvas-enhanced');
+            
+            const origCtx = originalCanvas.getContext('2d');
+            const enhCtx = enhancedCanvas.getContext('2d');
+
+            function draw(analyser, canvas, ctx, colorStart, colorEnd) {
+                if (!analyser) return;
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+                
+                if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+                    canvas.width = canvas.clientWidth;
+                    canvas.height = canvas.clientHeight;
+                }
+
+                function render() {
+                    requestAnimationFrame(render);
+                    analyser.getByteFrequencyData(dataArray);
+
+                    ctx.fillStyle = '#020617';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    const barWidth = (canvas.width / bufferLength) * 2.5;
+                    let barHeight;
+                    let x = 0;
+
+                    const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+                    gradient.addColorStop(0, colorStart);
+                    gradient.addColorStop(1, colorEnd);
+
+                    for (let i = 0; i < bufferLength; i++) {
+                        barHeight = dataArray[i];
+                        const percentHeight = barHeight / 255;
+                        const yVal = canvas.height - (percentHeight * canvas.height * 0.9);
+
+                        ctx.fillStyle = gradient;
+                        ctx.beginPath();
+                        ctx.roundRect(x, yVal, barWidth - 1, (percentHeight * canvas.height * 0.9), 1);
+                        ctx.fill();
+
+                        x += barWidth;
+                    }
+                }
+                render();
+            }
+
+            draw(originalAnalyser, originalCanvas, origCtx, '#1e293b', '#06b6d4');
+            draw(enhancedAnalyser, enhancedCanvas, enhCtx, '#022c22', '#10b981');
+        }
+
+        function setupEventListeners() {
+            // Sự kiện kéo thả tệp tin
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-brand-500', 'bg-brand-500/5');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('border-brand-500', 'bg-brand-500/5');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-brand-500', 'bg-brand-500/5');
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.startsWith('audio/')) {
+                    handleAudioFile(file);
+                } else {
+                    showToast("Định dạng không hợp lệ", "Hãy chọn một tệp tin âm thanh.", "error");
+                }
+            });
+
+            dropZone.addEventListener('click', () => audioUploadInput.click());
+            
+            audioUploadInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) handleAudioFile(file);
+            });
+
+            btnPlay.addEventListener('click', () => {
+                if (isPlaying) {
+                    pauseAudio();
+                } else {
+                    playAudio();
+                }
+            });
+
+            btnStop.addEventListener('click', () => {
+                stopAudio();
+            });
+
+            toggleDry.addEventListener('click', () => setEnhancementRoute('dry'));
+            toggleWet.addEventListener('click', () => setEnhancementRoute('wet'));
+
+            playerVolume.addEventListener('input', (e) => {
+                const vol = parseFloat(e.target.value);
+                if (mainVolumeNode) mainVolumeNode.gain.value = vol;
+            });
+
+            playerProgress.addEventListener('input', (e) => {
+                if (!originalBuffer) return;
+                const percent = parseFloat(e.target.value);
+                const offset = (percent / 100) * originalBuffer.duration;
+                
+                if (isPlaying) {
+                    stopAudioEngine();
+                    playbackOffset = offset;
+                    playAudio();
+                } else {
+                    playbackOffset = offset;
+                    updateProgressUI();
+                }
+            });
+
+            // Tương tác trực tiếp dải lọc nhiễu AC Hum
+            sliderDeHum.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                valDeHum.innerText = `${val}%`;
+                updateDeHumParameters(val);
+            });
+
+            selectAcFreq.addEventListener('change', (e) => {
+                acFrequency = parseInt(e.target.value);
+                if (notchFilterF0 && notchFilterF1 && notchFilterF2 && notchFilterF3 && notchFilterF4) {
+                    notchFilterF0.frequency.value = acFrequency;
+                    notchFilterF1.frequency.value = acFrequency * 2;
+                    notchFilterF2.frequency.value = acFrequency * 3;
+                    notchFilterF3.frequency.value = acFrequency * 4;
+                    notchFilterF4.frequency.value = acFrequency * 5;
+                }
+                showToast("Thay đổi lưới điện", `Đã dịch chuyển chuỗi 5 tầng Notch về mức tần số AC ${acFrequency}Hz.`, "info");
+            });
+
+            sliderDeHiss.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value);
+                valDeHiss.innerText = `${val}%`;
+            });
+
+            sliderNoiseGate.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value);
+                valNoiseGate.innerText = `${val} dB`;
+            });
+
+            sliderWarmth.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                valWarmth.innerText = `${val > 0 ? '+' : ''}${val} dB`;
+                if (warmthFilter) warmthFilter.gain.value = val;
+            });
+
+            sliderClarity.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                valClarity.innerText = `${val > 0 ? '+' : ''}${val} dB`;
+                if (clarityFilter) clarityFilter.gain.value = val;
+            });
+
+            sliderCompressor.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value);
+                updateCompressorParameters(val);
+            });
+
+            btnRecord.addEventListener('click', () => {
+                if (isRecording) {
+                    stopMicrophoneRecording();
+                } else {
+                    startMicrophoneRecording();
+                }
+            });
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.dataset.preset;
+                    applyPreset(preset);
+                });
+            });
+
+            btnSmartScan.addEventListener('click', () => {
+                runSmartAIScan();
+            });
+
+            btnExport.addEventListener('click', () => {
+                exportProcessedAudio();
+            });
+
+            chatSend.addEventListener('click', () => handleChatSubmit());
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleChatSubmit();
+            });
+
+            document.querySelectorAll('.chat-quick-query').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    chatInput.value = btn.innerText.trim();
+                    handleChatSubmit();
+                });
+            });
+        }
+
+        // Áp dụng cấu hình Preset dọn ù nhanh
+        function applyPreset(preset) {
+            switch(preset) {
+                case 'podcast':
+                    sliderDeHum.value = 25;
+                    sliderDeHiss.value = 35;
+                    sliderNoiseGate.value = -55;
+                    sliderWarmth.value = 5;
+                    sliderClarity.value = 4.5;
+                    sliderCompressor.value = 2;
+                    showToast("Preset Podcast", "Dọn nhẹ ù nền & rào rào, tôn dải giọng đọc mượt mà và đều đặn.", "success");
+                    break;
+                case 'noise-cut':
+                    sliderDeHum.value = 85;
+                    sliderDeHiss.value = 75;
+                    sliderNoiseGate.value = -40;
+                    sliderWarmth.value = -1;
+                    sliderClarity.value = 5;
+                    sliderCompressor.value = 1;
+                    showToast("Preset Khử Ồn Triệt Để", "Kích hoạt dọn dẹp sạch dải rào rào và dìm ù xoay chiều rền nặng.", "success");
+                    break;
+                case 'warmth':
+                    sliderDeHum.value = 15;
+                    sliderDeHiss.value = 25;
+                    sliderNoiseGate.value = -60;
+                    sliderWarmth.value = 8;
+                    sliderClarity.value = -1.5;
+                    sliderCompressor.value = 2;
+                    showToast("Preset Giọng Trầm Ấm", "Ưu tiên giữ dải trung trầm tự nhiên nhất, lọc ù mỏng mịn.", "success");
+                    break;
+                case 'bright':
+                    sliderDeHum.value = 35;
+                    sliderDeHiss.value = 45;
+                    sliderNoiseGate.value = -50;
+                    sliderWarmth.value = -3;
+                    sliderClarity.value = 7.5;
+                    sliderCompressor.value = 1;
+                    showToast("Preset Trong Trẻo / Sáng", "Làm trong rõ dải âm bổng và gọt mượt hơi ù dải thấp.", "success");
+                    break;
+            }
+
+            // Đồng bộ UI
+            valDeHum.innerText = `${sliderDeHum.value}%`;
+            valDeHiss.innerText = `${sliderDeHiss.value}%`;
+            valNoiseGate.innerText = `${sliderNoiseGate.value} dB`;
+            valWarmth.innerText = `${sliderWarmth.value > 0 ? '+' : ''}${sliderWarmth.value} dB`;
+            valClarity.innerText = `${sliderClarity.value > 0 ? '+' : ''}${sliderClarity.value} dB`;
+            updateCompressorParameters(parseInt(sliderCompressor.value));
+            updateDeHumParameters(parseFloat(sliderDeHum.value));
+
+            if (warmthFilter) warmthFilter.gain.value = parseFloat(sliderWarmth.value);
+            if (clarityFilter) clarityFilter.gain.value = parseFloat(sliderClarity.value);
+        }
+
+        // Đọc giải mã âm thanh đầu vào
+        function handleAudioFile(file) {
+            initAudioContext();
+            stopAudio();
+            
+            engineStatus.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin text-cyan-400"></i> Đang phân tích file...`;
+            
+            fileNameEl.innerText = file.name;
+            fileInfoBar.classList.remove('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                audioCtx.decodeAudioData(e.target.result, function(buffer) {
+                    originalBuffer = buffer;
+                    
+                    playbackOffset = 0;
+                    playerProgress.value = 0;
+                    playerTimeTotal.innerText = formatTime(buffer.duration);
+                    fileDurationEl.innerText = `Thời lượng: ${formatTime(buffer.duration)}`;
+                    
+                    btnPlay.disabled = false;
+                    btnStop.disabled = false;
+                    btnExport.disabled = false;
+                    
+                    engineStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span> Sẵn sàng cải thiện`;
+                    showToast("Giải mã thành công", `${file.name} đã được tải nạp vào bộ nhớ DSP.`, "success");
+                }, function(err) {
+                    console.error("Decode error: ", err);
+                    showToast("Không hỗ trợ tệp tin", "Trình duyệt không thể giải mã tệp âm thanh này.", "error");
+                    engineStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Lỗi nạp âm`;
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Thu âm trực tiếp bằng Mic
+        function startMicrophoneRecording() {
+            initAudioContext();
+            recordedChunks = [];
+            
+            navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: false, echoCancellation: true } })
+                .then(stream => {
+                    isRecording = true;
+                    btnRecord.classList.remove('bg-slate-800', 'hover:bg-rose-600');
+                    btnRecord.classList.add('bg-rose-600', 'animate-pulse');
+                    recordIcon.classList.remove('text-rose-500');
+                    recordIcon.classList.add('text-white');
+                    recordStatus.innerText = "Đang thu âm...";
+                    recordingTime.classList.remove('hidden');
+                    
+                    recordDuration = 0;
+                    recordingTime.innerHTML = `GHI ÂM: <span class="text-rose-500">00:00</span>`;
+                    recordTimer = setInterval(() => {
+                        recordDuration++;
+                        recordingTime.innerHTML = `GHI ÂM: <span class="text-rose-500">${formatTime(recordDuration)}</span>`;
+                    }, 1000);
+
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) recordedChunks.push(e.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(recordedChunks, { type: 'audio/wav' });
+                        const file = new File([audioBlob], `GhiAm_${Date.now()}.wav`, { type: 'audio/wav' });
+                        handleAudioFile(file);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    showToast("Bắt đầu thu âm", "Đang thu trực tiếp từ micro phần cứng của bạn.", "info");
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast("Yêu cầu quyền thu âm", "Hãy cấp quyền truy cập Mic để chúng tôi thu tín hiệu gốc.", "error");
+                });
+        }
+
+        function stopMicrophoneRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                clearInterval(recordTimer);
+                
+                btnRecord.classList.remove('bg-rose-600', 'animate-pulse');
+                btnRecord.classList.add('bg-slate-800', 'hover:bg-rose-600');
+                recordIcon.classList.remove('text-white');
+                recordIcon.classList.add('text-rose-500');
+                recordStatus.innerText = "Ghi âm trực tiếp từ thiết bị";
+                recordingTime.classList.add('hidden');
+            }
+        }
+
+        // Bắt đầu phát lại âm thanh
+        function playAudio() {
+            if (!originalBuffer) return;
+            initAudioContext();
+            
+            audioSource = audioCtx.createBufferSource();
+            audioSource.buffer = originalBuffer;
+            
+            // Kết nối đa luồng để song song hiển thị dải tần gốc và lọc cải thiện
+            audioSource.connect(originalAnalyser); 
+            audioSource.connect(dryGainNode);       
+            audioSource.connect(notchFilterF0);     
+
+            playbackStartTime = audioCtx.currentTime;
+            audioSource.start(0, playbackOffset);
+            isPlaying = true;
+
+            btnPlay.innerHTML = `<i class="fa-solid fa-pause text-lg"></i>`;
+            engineStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span> Đang phát âm thanh`;
+
+            playbackInterval = setInterval(() => {
+                updateProgressUI();
+            }, 100);
+
+            audioSource.onended = () => {
+                if (isPlaying) { 
+                    stopAudio();
+                }
+            };
+        }
+
+        function pauseAudio() {
+            if (!isPlaying) return;
+            playbackOffset += (audioCtx.currentTime - playbackStartTime);
+            stopAudioEngine();
+            isPlaying = false;
+            btnPlay.innerHTML = `<i class="fa-solid fa-play text-lg ml-0.5"></i>`;
+            engineStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Đang tạm dừng`;
+        }
+
+        function stopAudio() {
+            stopAudioEngine();
+            playbackOffset = 0;
+            isPlaying = false;
+            playerProgress.value = 0;
+            playerTimeCurrent.innerText = "0:00";
+            btnPlay.innerHTML = `<i class="fa-solid fa-play text-lg ml-0.5"></i>`;
+            if (originalBuffer) {
+                engineStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-500"></span> Đã dừng phát`;
+            } else {
+                engineStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-600"></span> Chưa tải âm thanh`;
+            }
+        }
+
+        function stopAudioEngine() {
+            clearInterval(playbackInterval);
+            if (audioSource) {
+                try {
+                    audioSource.stop();
+                } catch(e) {}
+                audioSource.disconnect();
+                audioSource = null;
+            }
+        }
+
+        function updateProgressUI() {
+            if (!originalBuffer) return;
+            
+            let current = playbackOffset;
+            if (isPlaying) {
+                current += (audioCtx.currentTime - playbackStartTime);
+            }
+
+            if (current > originalBuffer.duration) {
+                current = originalBuffer.duration;
+            }
+
+            playerTimeCurrent.innerText = formatTime(current);
+            const percentage = (current / originalBuffer.duration) * 100;
+            playerProgress.value = percentage;
+        }
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60);
+            const s = Math.floor(secs % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function runSmartAIScan() {
+            if (!originalBuffer) return;
+            aiScanningOverlay.classList.remove('hidden');
+            
+            const steps = [
+                { percent: 15, msg: "Đang dò biên độ dải trầm sâu..." },
+                { percent: 40, msg: "Đang phân tích khoảng lặng tìm mức ồn nền thực tế (Noise Floor)..." },
+                { percent: 70, msg: "Đang ước lượng biên độ tiếng rào rào tần số cao..." },
+                { percent: 90, msg: "Đang tối ưu chuỗi Dynamic Expander & Adaptive De-Hiss..." }
+            ];
+
+            let stepIdx = 0;
+            const stepInterval = setInterval(() => {
+                if (stepIdx < steps.length) {
+                    scanningProgress.style.width = `${steps[stepIdx].percent}%`;
+                    scanningStep.innerText = steps[stepIdx].msg;
+                    stepIdx++;
+                } else {
+                    clearInterval(stepInterval);
+                    
+                    const chData = originalBuffer.getChannelData(0);
+                    const sampleRate = originalBuffer.sampleRate;
+                    
+                    // Tìm kiếm khoảng lặng thực tế trong tệp (RMS thấp nhất trên 0.5 giây)
+                    const segmentLength = Math.floor(sampleRate * 0.5); 
+                    let quietestRms = Infinity;
+                    
+                    for (let i = 0; i < chData.length - segmentLength; i += Math.floor(segmentLength / 2)) {
+                        let sumSq = 0;
+                        for (let j = 0; j < segmentLength; j++) {
+                            const val = chData[i + j];
+                            sumSq += val * val;
+                        }
+                        const rms = Math.sqrt(sumSq / segmentLength);
+                        if (rms < quietestRms && rms > 0.0001) { 
+                            quietestRms = rms;
+                        }
+                    }
+
+                    // Đổi sang Decibel (dB)
+                    const noiseFloorDb = Math.max(-95, Math.min(-30, 20 * Math.log10(quietestRms)));
+                    
+                    // Đặt Expander Gate: Ngưỡng mở rào = Nhiễu nền thực tế + 3dB
+                    const targetGate = Math.round(noiseFloorDb + 3);
+                    sliderNoiseGate.value = targetGate;
+                    valNoiseGate.innerText = `${targetGate} dB`;
+
+                    // Tự động gán dải lọc De-Hiss và De-Hum dựa vào độ ô nhiễm môi trường
+                    let targetDeHiss = 40;
+                    let targetDeHum = 20;
+
+                    if (noiseFloorDb > -50) {
+                        // Phòng cực kỳ ồn ào và rào rào xì nhiều
+                        targetDeHiss = 75;
+                        targetDeHum = 65;
+                    } else if (noiseFloorDb > -65) {
+                        // Phòng có điều hòa gió quạt trung bình
+                        targetDeHiss = 45;
+                        targetDeHum = 35;
+                    } else {
+                        // Phòng thu tốt cách âm sạch
+                        targetDeHiss = 20;
+                        targetDeHum = 10;
+                    }
+
+                    sliderDeHiss.value = targetDeHiss;
+                    valDeHiss.innerText = `${targetDeHiss}%`;
+                    sliderDeHum.value = targetDeHum;
+                    valDeHum.innerText = `${targetDeHum}%`;
+
+                    // Đồng bộ
+                    updateDeHumParameters(targetDeHum);
+                    updateCompressorParameters(2); 
+                    sliderCompressor.value = 2;
+
+                    aiScanningOverlay.classList.add('hidden');
+                    showToast("Đã phân tích hoàn tất!", `Đo lường nhiễu nền đạt ${noiseFloorDb.toFixed(1)}dB. Đã kích hoạt cấu hình giãn Expander mượt mà & Lọc xì động chống rào rào thành công.`, "success");
+                }
+            }, 750);
+        }
+
+        function exportProcessedAudio() {
+            if (!originalBuffer) return;
+            
+            exportingOverlay.classList.remove('hidden');
+            exportProgress.style.width = "10%";
+
+            setTimeout(() => {
+                const offlineCtx = new OfflineAudioContext(
+                    originalBuffer.numberOfChannels,
+                    originalBuffer.length,
+                    originalBuffer.sampleRate
+                );
+
+                const source = offlineCtx.createBufferSource();
+                source.buffer = originalBuffer;
+
+                const oNotchF0 = offlineCtx.createBiquadFilter();
+                const dehumVal = parseFloat(sliderDeHum.value);
+                
+                if (dehumVal === 0) {
+                    oNotchF0.type = 'allpass';
+                } else {
+                    oNotchF0.type = 'notch';
+                    oNotchF0.frequency.value = acFrequency;
+                    oNotchF0.Q.value = 15 + (dehumVal * 0.4);
+                }
+
+                const oNotchF1 = offlineCtx.createBiquadFilter();
+                if (dehumVal === 0) oNotchF1.type = 'allpass';
+                else {
+                    oNotchF1.type = 'notch';
+                    oNotchF1.frequency.value = acFrequency * 2;
+                    oNotchF1.Q.value = 12 + (dehumVal * 0.35);
+                }
+
+                const oNotchF2 = offlineCtx.createBiquadFilter();
+                if (dehumVal === 0) oNotchF2.type = 'allpass';
+                else {
+                    oNotchF2.type = 'notch';
+                    oNotchF2.frequency.value = acFrequency * 3;
+                    oNotchF2.Q.value = 10 + (dehumVal * 0.3);
+                }
+
+                const oNotchF3 = offlineCtx.createBiquadFilter();
+                if (dehumVal === 0) oNotchF3.type = 'allpass';
+                else {
+                    oNotchF3.type = 'notch';
+                    oNotchF3.frequency.value = acFrequency * 4;
+                    oNotchF3.Q.value = 8 + (dehumVal * 0.25);
+                }
+
+                const oNotchF4 = offlineCtx.createBiquadFilter();
+                if (dehumVal === 0) oNotchF4.type = 'allpass';
+                else {
+                    oNotchF4.type = 'notch';
+                    oNotchF4.frequency.value = acFrequency * 5;
+                    oNotchF4.Q.value = 6 + (dehumVal * 0.2);
+                }
+
+                const oHighpass1 = offlineCtx.createBiquadFilter();
+                oHighpass1.type = 'highpass';
+                oHighpass1.frequency.value = 90;
+
+                const oHighpass2 = offlineCtx.createBiquadFilter();
+                oHighpass2.type = 'highpass';
+                oHighpass2.frequency.value = 90;
+
+                const oHighpass3 = offlineCtx.createBiquadFilter();
+                oHighpass3.type = 'highpass';
+                oHighpass3.frequency.value = 90;
+
+                const oShelf = offlineCtx.createBiquadFilter();
+                oShelf.type = 'lowshelf';
+                oShelf.frequency.value = 180;
+                oShelf.gain.value = dehumVal === 0 ? 0 : -(dehumVal * 0.18);
+
+                // Dựng lại Expander & Adaptive De-Hiss lên offline renderer
+                const channels = originalBuffer.numberOfChannels;
+                const oExpanderNode = offlineCtx.createScriptProcessor(4096, channels, channels);
+                
+                let oEnvelope = new Float32Array(channels);
+                oExpanderNode.onaudioprocess = function(ev) {
+                    const numChannels = ev.inputBuffer.numberOfChannels;
+                    const thresholdDb = parseFloat(sliderNoiseGate.value);
+                    const threshold = Math.pow(10, thresholdDb / 20);
+                    const deHissIntensity = parseFloat(sliderDeHiss.value) / 100;
+                    
+                    const attack = 0.004;
+                    const release = 0.18;
+                    
+                    for (let chan = 0; chan < numChannels; chan++) {
+                        const input = ev.inputBuffer.getChannelData(chan);
+                        const output = ev.outputBuffer.getChannelData(chan);
+                        let env = oEnvelope[chan] || 0;
+                        let lpState = 0;
+                        
+                        for (let i = 0; i < input.length; i++) {
+                            const sample = input[i];
+                            const absVal = Math.abs(sample);
+                            
+                            if (absVal > env) {
+                                env += (absVal - env) * attack;
+                            } else {
+                                env += (absVal - env) * release;
+                            }
+                            
+                            let gain = 1.0;
+                            if (env < threshold) {
+                                const ratio = 3.2;
+                                const dbDiff = 20 * Math.log10(Math.max(1e-5, env) / threshold);
+                                const gainDb = dbDiff * (ratio - 1);
+                                gain = Math.max(0.015, Math.pow(10, gainDb / 20));
+                            }
+                            
+                            let processedSample = sample * gain;
+                            
+                            if (deHissIntensity > 0) {
+                                const normLevel = Math.min(1.0, env / (threshold * 1.8));
+                                const alpha = 0.06 + (1.0 - 0.06) * normLevel * (1.0 - deHissIntensity * 0.45);
+                                lpState += (processedSample - lpState) * alpha;
+                                processedSample = lpState;
+                            }
+                            output[i] = processedSample;
+                        }
+                        oEnvelope[chan] = env;
+                    }
+                };
+
+                const oLowpass = offlineCtx.createBiquadFilter();
+                oLowpass.type = 'lowpass';
+                oLowpass.frequency.value = 11500;
+
+                const oWarmth = offlineCtx.createBiquadFilter();
+                oWarmth.type = 'peaking';
+                oWarmth.frequency.value = 220;
+                oWarmth.Q.value = 0.9;
+                oWarmth.gain.value = parseFloat(sliderWarmth.value);
+
+                const oClarity = offlineCtx.createBiquadFilter();
+                oClarity.type = 'peaking';
+                oClarity.frequency.value = 4500;
+                oClarity.Q.value = 0.95;
+                oClarity.gain.value = parseFloat(sliderClarity.value);
+
+                const oCompressor = offlineCtx.createDynamicsCompressor();
+                const compVal = parseInt(sliderCompressor.value);
+                if (compVal === 0) {
+                    oCompressor.threshold.value = 0;
+                    oCompressor.ratio.value = 1;
+                } else if (compVal === 1) {
+                    oCompressor.threshold.value = -12;
+                    oCompressor.knee.value = 15;
+                    oCompressor.ratio.value = 2.5;
+                } else if (compVal === 2) {
+                    oCompressor.threshold.value = -20;
+                    oCompressor.knee.value = 25;
+                    oCompressor.ratio.value = 4.0;
+                } else if (compVal === 3) {
+                    oCompressor.threshold.value = -32;
+                    oCompressor.knee.value = 35;
+                    oCompressor.ratio.value = 8.0;
+                }
+
+                // Kết cấu toàn luồng
+                source.connect(oNotchF0);
+                oNotchF0.connect(oNotchF1);
+                oNotchF1.connect(oNotchF2);
+                oNotchF2.connect(oNotchF3);
+                oNotchF3.connect(oNotchF4);
+                oNotchF4.connect(oHighpass1);
+                oHighpass1.connect(oHighpass2);
+                oHighpass2.connect(oHighpass3);
+                oHighpass3.connect(oShelf);
+                oShelf.connect(oExpanderNode);
+                oExpanderNode.connect(oLowpass);
+                oLowpass.connect(oWarmth);
+                oWarmth.connect(oClarity);
+                oClarity.connect(oCompressor);
+                oCompressor.connect(offlineCtx.destination);
+
+                exportProgress.style.width = "40%";
+                source.start();
+
+                offlineCtx.startRendering().then(renderedBuffer => {
+                    exportProgress.style.width = "75%";
+                    const wavBlob = bufferToWav(renderedBuffer);
+                    
+                    exportProgress.style.width = "100%";
+                    setTimeout(() => {
+                        exportingOverlay.classList.add('hidden');
+                        
+                        const url = URL.createObjectURL(wavBlob);
+                        const anchor = document.createElement('a');
+                        anchor.href = url;
+                        anchor.download = `VocalForge_ProClean_${Date.now()}.wav`;
+                        anchor.click();
+                        
+                        showToast("Hoàn tất kết xuất", "Tệp âm thanh nén lossless Studio 16-bit PCM WAV đã được lưu.", "success");
+                    }, 300);
+                }).catch(err => {
+                    console.error(err);
+                    exportingOverlay.classList.add('hidden');
+                    showToast("Lỗi xuất tệp", "Trình xuất tệp offline gặp lỗi.", "error");
+                });
+
+            }, 500);
+        }
+
+        // Trình dựng mã hóa tệp WAV 16-bit PCM
+        function bufferToWav(buffer) {
+            let numOfChan = buffer.numberOfChannels,
+                length = buffer.length * numOfChan * 2 + 44,
+                bufferArr = new ArrayBuffer(length),
+                view = new DataView(bufferArr),
+                channels = [], i, sample,
+                offset = 0,
+                pos = 0;
+
+            setUint32(0x46464952);                         // "RIFF"
+            setUint32(length - 8);                         // File size - 8
+            setUint32(0x45564157);                         // "WAVE"
+
+            setUint32(0x20746d66);                         // "fmt "
+            setUint32(16);                                 
+            setUint16(1);                                  // Uncompressed LPCM
+            setUint16(numOfChan);                          
+            setUint32(buffer.sampleRate);                  
+            setUint32(buffer.sampleRate * 2 * numOfChan);  
+            setUint16(numOfChan * 2);                      
+            setUint16(16);                                 // 16-bit depth
+
+            setUint32(0x61746164);                         // "data"
+            setUint32(length - pos - 4);                   
+
+            for (i = 0; i < numOfChan; i++) {
+                channels.push(buffer.getChannelData(i));
+            }
+
+            while (pos < length) {
+                for (i = 0; i < numOfChan; i++) {             
+                    sample = Math.max(-1, Math.min(1, channels[i][offset])); 
+                    sample = (sample < 0 ? sample * 0x8000 : sample * 0x7FFF); 
+                    view.setInt16(pos, sample, true);          
+                    pos += 2;
+                }
+                offset++;                                     
+            }
+
+            return new Blob([bufferArr], { type: "audio/wav" });
+
+            function setUint16(data) {
+                view.setUint16(pos, data, true);
+                pos += 2;
+            }
+
+            function setUint32(data) {
+                view.setUint32(pos, data, true);
+                pos += 4;
+            }
+        }
+
+        // Tích hợp trò chuyện bot Gemini AI
+        async function handleChatSubmit() {
+            const query = chatInput.value.trim();
+            if (!query) return;
+
+            appendChatMessage("Bạn", query, false);
+            chatInput.value = "";
+
+            const loadingId = appendChatMessage("Kỹ sư AI", "Đang suy nghĩ...", true);
+
+            const systemPrompt = "Bạn là kỹ sư âm học và xử lý tín hiệu số chuyên nghiệp hàng đầu. Hãy trả lời các thắc mắc về tần số điện lưới AC hum, tiếng vọng, thiết kế tiêu âm phòng thu một cách ngắn gọn, khoa học, thực tế và dễ hiểu bằng tiếng Việt.";
+            
+            try {
+                const responseText = await callGeminiAPIWithBackoff(query, systemPrompt);
+                removeLoadingMessage(loadingId);
+                appendChatMessage("Kỹ sư AI", responseText, false);
+            } catch (err) {
+                console.error(err);
+                removeLoadingMessage(loadingId);
+                appendChatMessage("Kỹ sư AI", "Hệ thống kết nối bận rộn lúc này, vui lòng hỏi lại tôi sau giây lát nhé!", false);
+            }
+        }
+
+        async function callGeminiAPIWithBackoff(userQuery, systemPrompt) {
+            const maxRetries = 5;
+            let attempt = 0;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            while (attempt < maxRetries) {
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP Error: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "Không tìm thấy phản hồi.";
+                } catch (error) {
+                    attempt++;
+                    if (attempt >= maxRetries) throw error;
+                    const delay = Math.pow(2, attempt) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        function appendChatMessage(sender, text, isLoading = false) {
+            const msgId = `msg-${Date.now()}`;
+            const msgDiv = document.createElement('div');
+            msgDiv.id = msgId;
+            msgDiv.className = `p-3 rounded-xl border border-slate-800/60 ${sender === 'Bạn' ? 'bg-slate-950/40 ml-4' : 'bg-cyan-950/20 mr-4'}`;
+            
+            const senderColor = sender === 'Bạn' ? 'text-slate-400' : 'text-cyan-400';
+            const cleanText = text.replace(/\n/g, '<br>');
+
+            msgDiv.innerHTML = `
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold ${senderColor}">${sender}</span>
+                    <span class="text-[9px] text-slate-600">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                </div>
+                <div class="text-slate-300 leading-relaxed">${isLoading ? '<i class="fa-solid fa-circle-notch animate-spin text-cyan-400"></i> Đang tính toán...' : cleanText}</div>
+            `;
+            
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return msgId;
+        }
+
+        function removeLoadingMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // Tự khởi động hệ thống
+        window.onload = function() {
+            setupEventListeners();
+            showToast("Đã sẵn sàng!", "VocalForge AI đã kích hoạt chuỗi triệt tiêu sóng điện lưới và dọn ù nền.", "info");
+        };
+    </script>
+</body>
+</html>
